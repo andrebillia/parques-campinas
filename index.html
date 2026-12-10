@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Consulte os avisos de abertura e fechamento dos parques e bosques de Campinas.">
+  <title>Parques de Campinas</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script type="module" src="painel.mjs"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="largura barra">
+      <a href="./" class="marca">Parques de Campinas</a>
+      <a href="#fontes" class="atalho">Fontes consultadas</a>
+    </div>
+  </header>
+
+  <section class="capa" aria-labelledby="titulo">
+    <div class="largura capa-conteudo">
+      <p class="local">Campinas · SP</p>
+      <h1 id="titulo">Parques de<br>Campinas</h1>
+      <p class="intro">Confira os avisos de abertura e fechamento antes de sair de casa.</p>
+      <span class="credito">Bosque dos Alemães · Rogério Capela / Arquivo PMC</span>
+    </div>
+  </section>
+
+  <main class="largura">
+    <section class="resumo" aria-label="Resumo dos avisos">
+      <div class="metrica aberto"><strong id="abertos">—</strong><span>Abertos</span></div>
+      <div class="metrica fechado"><strong id="fechados">—</strong><span>Fechados</span></div>
+      <div class="metrica incerto"><strong id="incertos">—</strong><span>Sem confirmação</span></div>
+    </section>
+
+    <section aria-labelledby="lista-titulo" class="painel">
+      <div class="painel-topo">
+        <div>
+          <h2 id="lista-titulo">Parques e bosques</h2>
+          <p id="atualizacao" role="status">Consultando os comunicados…</p>
+        </div>
+        <button type="button" id="atualizar" class="botao">Atualizar avisos</button>
+      </div>
+      <p class="nota">O status se refere aos avisos do dia. Os horários normais de visitação também se aplicam.</p>
+      <div class="filtros">
+        <label class="campo busca">Buscar parque
+          <input type="search" id="busca" placeholder="Ex.: Taquaral">
+        </label>
+        <label class="campo">Região
+          <select id="regiao"><option value="">Todas as regiões</option></select>
+        </label>
+        <label class="campo">Status
+          <select id="filtro"><option value="">Todos os status</option><option value="aberto">Aberto</option><option value="fechado">Fechado</option><option value="incerto">Sem confirmação</option></select>
+        </label>
+      </div>
+      <p id="quantidade" class="quantidade" role="status"></p>
+      <ul id="lista" class="lista" aria-label="Status por parque" aria-busy="true"></ul>
+      <noscript>Ative o JavaScript para consultar os avisos neste painel.</noscript>
+    </section>
+
+    <section id="fontes" class="fontes" aria-labelledby="fontes-titulo">
+      <h2 id="fontes-titulo">Fontes consultadas</h2>
+      <ul id="fontes-lista"></ul>
+      <a href="https://campinas.sp.gov.br/secretaria/servicos-publicos/pagina/parques-e-jardins-dpj-">Lista e horários dos parques na Prefeitura</a>
+    </section>
+  </main>
+</body>
+</html>
