@@ -60,6 +60,7 @@ h2 { font-size: clamp(2.25rem, 5vw, 3rem); line-height: 1; }
 .parque { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(9rem, 13rem); align-items: center; gap: .8rem; border-top: 1px solid var(--line); padding: .85rem .2rem; }
 .parque h3 { margin: 0 0 .2rem; font-size: 1rem; line-height: 1.35; }
 .parque p { font-size: .9rem; color: var(--muted); }
+.parque .detalhe { margin-top: .4rem; max-width: 55ch; line-height: 1.45; overflow-wrap: anywhere; }
 .selo { justify-self: start; background: #f0efec; padding: .3rem .55rem; border-radius: .3rem; font-size: .875rem; font-weight: 700; }
 .selo.aberto { background: #e7f3e8; }
 .selo.fechado { background: #f9e9e6; }

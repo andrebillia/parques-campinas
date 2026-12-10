@@ -1,5 +1,5 @@
 import { fontes } from './fontes.mjs';
-import { regioes, normalizar, interpretar, ehBoletim, consolidar } from './boletins.mjs';
+import { regioes, normalizar, interpretar, ehBoletim, consolidar, extrairDetalhes } from './boletins.mjs';
 
 const elemento = id => document.getElementById(id);
 const lista = elemento('lista');
@@ -32,11 +32,16 @@ async function consultar(fonte) {
   const candidatos = (await fonte.buscar())
     .filter(artigo => ehBoletim(artigo.titulo) && Number.isFinite(Date.parse(artigo.data)))
     .sort((a, b) => new Date(b.data) - new Date(a.data)).slice(0, 8);
-  return Promise.allSettled(candidatos.map(async artigo => ({
-    ...artigo,
-    fonte: fonte.nome,
-    situacoes: interpretar(artigo.titulo, artigo.resumo, linhasDoArtigo(await artigo.ler())),
-  })));
+  return Promise.allSettled(candidatos.map(async artigo => {
+    const linhas = linhasDoArtigo(await artigo.ler());
+    const situacoes = interpretar(artigo.titulo, artigo.resumo, linhas);
+    return {
+      ...artigo,
+      fonte: fonte.nome,
+      situacoes,
+      detalhes: extrairDetalhes([artigo.resumo, ...linhas], situacoes),
+    };
+  }));
 }
 
 function exibir() {
@@ -54,8 +59,9 @@ function exibir() {
   lista.replaceChildren(...filtrados.map(item => {
     const li = criar('li', null, 'parque');
     const identificacao = criar('div');
-    const detalhe = item.id === 4 ? ' · Lagoa do Taquaral' : '';
-    identificacao.append(criar('h3', item.nome), criar('p', item.regiao + detalhe));
+    const nomePopular = item.id === 4 ? ' · Lagoa do Taquaral' : '';
+    identificacao.append(criar('h3', item.nome), criar('p', item.regiao + nomePopular));
+    if (item.detalhe) identificacao.append(criar('p', item.detalhe, 'detalhe'));
     li.append(identificacao, criar('span', rotulos[item.estado], `selo ${item.estado}`));
     if (item.boletim) {
       const evidencia = criar('div', null, 'evidencia');
@@ -69,7 +75,12 @@ function exibir() {
     }
     return li;
   }));
-  if (!filtrados.length) lista.append(criar('li', 'Nenhum parque corresponde aos filtros.', 'vazio'));
+  if (!filtrados.length) {
+    const mensagem = filtro.value === 'fechado' && !termo && !regiao.value
+      ? 'Nenhum parque com fechamento confirmado nos boletins disponíveis.'
+      : 'Nenhum parque corresponde aos filtros.';
+    lista.append(criar('li', mensagem, 'vazio'));
+  }
 }
 
 async function recarregar() {

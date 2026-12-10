@@ -143,6 +143,35 @@ export function interpretar(titulo, resumo, linhas) {
   return resultado;
 }
 
+const detalheVisita = /\b(?:vistori\w*|manutencao|obras?|alagament\w*|inundac\w*|quedas?|poda|reparos?|exce\w*|(?:ate|as) \d{1,2}(?:h|:\d{2})|(?:ate|as) (?:segundas?|tercas?|quartas?|quintas?|sextas?|sabados?|domingos?|\d{1,2} de))\b/;
+const acesso = /\b(?:acessos?|entradas?|port(?:oes|ao)|pistas?|ruas?|avenidas?|estacionamentos?|areas?|trilhas?|circulacao|visitas?|visitacao)\b/;
+const alteracaoAcesso = /\b(?:interdi\w*|bloquei\w*|fecha\w*|suspens\w*|suspende\w*|libera\w*|restri\w*|desvi\w*|horarios?|temporari\w*|reversiv\w*)\b/;
+
+export function extrairDetalhes(linhas, situacoes) {
+  const detalhes = new Map();
+  for (const linha of linhas) {
+    const frases = linha.trim().replace(/^[-*•\s]+/, '')
+      .split(/(?<!\b(?:Dr|Dra|Av|Sr|Sra|Prof|Profa)\.)(?<=[.!?])\s+|;\s+/i);
+    for (const frase of frases) {
+      const texto = normalizar(frase);
+      if (!detalheVisita.test(texto) && !(acesso.test(texto) && alteracaoAcesso.test(texto))) continue;
+      const palavrasNormalizadas = ` ${texto.replace(/[^a-z0-9]+/g, ' ')} `;
+      const citados = parques.filter(parque => nomesDoParque(parque)
+        .some(nome => palavrasNormalizadas.includes(` ${nome} `)));
+      if (citados.length !== 1) continue;
+      const [parque] = citados;
+      if (!situacoes.has(parque.id) || detalhes.has(parque.id)) continue;
+      const parenteses = frase.match(/^[^(]+\(([^()]+)\)\.?$/);
+      if (parenteses && nomesDoParque(parque).includes(normalizar(frase.split('(')[0]))) {
+        if (!detalheVisita.test(normalizar(parenteses[1]))) continue;
+      }
+      const palavras = frase.split(/\s+/);
+      detalhes.set(parque.id, palavras.length > 25 ? `${palavras.slice(0, 25).join(' ')}…` : frase);
+    }
+  }
+  return detalhes;
+}
+
 export function consolidar(boletins, agora = new Date()) {
   const ordenados = boletins.filter(item => new Date(item.data) <= agora).sort((a, b) => new Date(b.data) - new Date(a.data));
   const hoje = dataCampinas.format(agora);
@@ -153,6 +182,7 @@ export function consolidar(boletins, agora = new Date()) {
     return {
       ...parque, boletim,
       estado: vigente ? boletim.situacoes.get(parque.id) : 'incerto',
+      detalhe: vigente ? boletim.detalhes?.get(parque.id) : undefined,
     };
   });
 }
